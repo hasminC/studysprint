@@ -1,0 +1,26 @@
+info:
+  name: Create New Task
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{BASE_URL}}/tasks"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Review fetch error handling",
+        "subject": "Web Technologies",
+        "due_date": "2026-05-03",
+        "priority": "Medium"
+      }
+  auth:
+    type: bearer
+    token: 1YSCtkD83hQW3V3NIYqR8JxsdbW7AsSAQy9SKK8R76aa8e28
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
