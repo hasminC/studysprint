@@ -1,58 +1,394 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# StudySprint API README
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Mock API for the **StudySprint** test project for **WorldSkills Philippines 2026**.
 
-## About Laravel
+This API is intended to provide a prebuilt backend for a front-end competition module. Competitors are expected to build only the client application. The API supports:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- token-based authentication
+- dashboard summary data
+- protected CRUD operations for tasks
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Base URL
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Upload the API folder (studysprint) to your localhost.
 
-## Learning Laravel
+It should be accessible at:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+`http://localhost/studysprint`
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Endpoints
 
-## Agentic Development
+### Public
+- `POST /api/login`
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Protected (`auth:sanctum`)
+- `POST /api/logout`
+- `GET /api/dashboard`
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `GET /api/tasks/{task}`
+- `PATCH /api/tasks/{task}`
+- `DELETE /api/tasks/{task}`
 
-```bash
-composer require laravel/boost --dev
+## Authentication
 
-php artisan boost:install
+This API uses **Laravel Sanctum** with bearer tokens.
+
+### Login request
+`POST /api/login`
+
+#### Required fields
+- `email` — required, must be a valid email
+- `password` — required
+
+### Example request
+```json
+{
+  "email": "student@example.com",
+  "password": "password123"
+}
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Successful response
+```json
+{
+  "access_token": "1|example_plain_text_token",
+  "token_type": "Bearer"
+}
+```
 
-## Contributing
+### Failed login response
+HTTP `401`
+```json
+{
+  "message": "Invalid credentials"
+}
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Using the token
 
-## Code of Conduct
+For protected endpoints, send the token using the `Authorization` header:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```http
+Authorization: Bearer 1|example_plain_text_token
+Accept: application/json
+```
 
-## Security Vulnerabilities
+## Logout
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`POST /api/logout`
 
-## License
+Deletes **all tokens** for the authenticated user.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Success response
+```json
+{
+  "message": "Logged out successfully"
+}
+```
+
+---
+
+# Dashboard endpoint
+
+## `GET /api/dashboard`
+
+Returns dashboard summary data for the authenticated user.
+
+## Actual response shape
+```json
+{
+  "user": "Student User",
+  "summary": {
+    "today_count": 2,
+    "overdue_count": 1,
+    "completed_count": 2,
+    "pending_count": 4
+  },
+  "next_due_task": {
+    "id": 3,
+    "title": "Study fetch API and async/await",
+    "subject": "JavaScript",
+    "due_date": "2026-05-19",
+    "priority": "Medium",
+    "completed": false
+  },
+  "recent_tasks": [
+    {
+      "id": 1,
+      "title": "Review CSS Shapes",
+      "subject": "Web Technologies",
+      "due_date": "2026-05-20",
+      "priority": "High",
+      "completed": false
+    }
+  ],
+  "tip": {
+    "title": "Study in short focused blocks",
+    "content": "Work in focused study sessions with short breaks in between to maintain concentration."
+  }
+}
+```
+
+## Notes
+- `user` is returned as the authenticated user's **name string**, not as an object.
+- `next_due_task` may contain `null` values if no upcoming incomplete task exists.
+- `recent_tasks` returns up to **5** most recently created tasks for the authenticated user.
+- `tip` returns only:
+  - `title`
+  - `content`
+
+---
+
+# Tasks endpoints
+
+## `GET /api/tasks`
+
+Returns a paginated task list for the authenticated user.
+
+## Supported query parameters
+- `search`
+- `subject`
+- `priority`
+- `completed`
+- `sort`
+- `direction`
+- `per_page`
+
+## Actual filtering behavior
+- `search` filters by **title only**
+- `subject` filters exact subject match
+- `priority` filters exact priority match
+- `completed` is parsed using PHP `FILTER_VALIDATE_BOOLEAN`
+- `sort` supports:
+  - `title`
+  - `subject`
+  - `due_date`
+  - `priority`
+  - `completed`
+- invalid `sort` falls back to `due_date`
+- invalid `direction` falls back to `asc`
+- default `per_page` is `10`
+
+## Example request
+```http
+GET /api/tasks?subject=Web%20Technologies&priority=High&completed=false&sort=due_date&direction=asc&per_page=10
+```
+
+## Example response
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "Review CSS Shapes",
+      "subject": "Web Technologies",
+      "due_date": "2026-05-20",
+      "priority": "High",
+      "completed": false,
+      "notes": "Practice circle(), ellipse(), and polygon() layouts.",
+      "created_at": "2026-05-15T09:00:00.000000Z",
+      "updated_at": "2026-05-15T09:00:00.000000Z"
+    }
+  ],
+  "meta": {
+    "total": 1,
+    "filters": {
+      "search": null,
+      "subject": "Web Technologies",
+      "priority": "High",
+      "completed": "false",
+      "sort": "due_date",
+      "direction": "asc"
+    },
+    "pagination": {
+      "current_page": 1,
+      "per_page": 10,
+      "last_page": 1,
+      "from": 1,
+      "to": 1
+    }
+  },
+  "links": {
+    "first": "http://wsXX.worldskills.org/api/tasks?page=1",
+    "last": "http://wsXX.worldskills.org/api/tasks?page=1",
+    "prev": null,
+    "next": null
+  }
+}
+```
+
+---
+
+## `POST /api/tasks`
+
+Creates a new task for the authenticated user.
+
+### Validation rules
+- `title` — required, string, max 255
+- `subject` — required, string, max 255
+- `due_date` — nullable, valid date
+- `priority` — nullable, one of `Low`, `Medium`, `High`
+- `notes` — nullable, string
+
+### Example request
+```json
+{
+  "title": "Write task editor validation",
+  "subject": "Frontend Development",
+  "due_date": "2026-05-23",
+  "priority": "High",
+  "notes": "Show both field-level and form-level feedback."
+}
+```
+
+### Success response
+HTTP `201`
+
+The current controller returns the **raw created task model** as JSON.
+
+Example shape:
+```json
+{
+  "id": 21,
+  "user_id": 1,
+  "title": "Write task editor validation",
+  "subject": "Frontend Development",
+  "due_date": "2026-05-23",
+  "priority": "High",
+  "completed": 0,
+  "notes": "Show both field-level and form-level feedback.",
+  "created_at": "2026-05-15T12:00:00.000000Z",
+  "updated_at": "2026-05-15T12:00:00.000000Z"
+}
+```
+
+---
+
+## `GET /api/tasks/{task}`
+
+Returns one task.
+
+### Current response shape
+```json
+{
+  "id": 1,
+  "title": "Review CSS Shapes",
+  "subject": "Web Technologies",
+  "due_date": "2026-05-20",
+  "priority": "High",
+  "completed": false,
+  "notes": "Practice circle(), ellipse(), and polygon() layouts.",
+  "created_at": "2026-05-15T09:00:00.000000Z",
+  "updated_at": "2026-05-15T09:00:00.000000Z"
+}
+```
+
+### Authorization note
+This action explicitly calls `Gate::authorize('view', $task)`. If authorization fails, the application-level exception handler returns:
+
+HTTP `403`
+```json
+{
+  "message": "Forbidden."
+}
+```
+
+---
+
+## `PATCH /api/tasks/{task}`
+
+Updates an existing task.
+
+### Validation rules
+- `title` — sometimes required, string, max 255
+- `subject` — sometimes required, string, max 255
+- `due_date` — sometimes nullable, valid date
+- `priority` — sometimes nullable, one of `Low`, `Medium`, `High`
+- `completed` — sometimes boolean
+- `notes` — sometimes nullable, string
+
+### Example request
+```json
+{
+  "title": "Write task editor validation",
+  "priority": "Medium",
+  "completed": true
+}
+```
+
+### Success response
+The current controller returns the **raw updated task model** as JSON.
+
+Example shape:
+```json
+{
+  "id": 21,
+  "user_id": 1,
+  "title": "Write task editor validation",
+  "subject": "Frontend Development",
+  "due_date": "2026-05-23",
+  "priority": "Medium",
+  "completed": true,
+  "notes": "Show both field-level and form-level feedback.",
+  "created_at": "2026-05-15T12:00:00.000000Z",
+  "updated_at": "2026-05-15T12:30:00.000000Z"
+}
+```
+
+---
+
+## `DELETE /api/tasks/{task}`
+
+Deletes a task.
+
+### Success response
+```json
+{
+  "message": "Task deleted successfully"
+}
+```
+
+---
+
+# Error handling
+
+The application-level exception configuration returns JSON for API requests.
+
+## Unauthenticated
+HTTP `401`
+```json
+{
+  "message": "Unauthenticated."
+}
+```
+
+## Forbidden
+HTTP `403`
+```json
+{
+  "message": "Forbidden."
+}
+```
+
+## Resource not found
+HTTP `404`
+```json
+{
+  "message": "Resource not found."
+}
+```
+
+## Validation failed
+HTTP `422`
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "title": [
+      "The title field is required."
+    ]
+  }
+}
+```
