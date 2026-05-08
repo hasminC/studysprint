@@ -17,7 +17,11 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            return response()->json(['access_token' => $token, 'token_type' => 'Bearer']);
+            return response()->json([
+                'access_token' => $token, 
+                'token_type' => 'Bearer',
+                'user' => Auth::user()
+            ]);
         }
 
         return response()->json(['message' => 'Invalid credentials'], 401);

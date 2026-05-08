@@ -1,4 +1,0 @@
-name: Development
-variables:
-  - name: BASE_URL
-    value: http://localhost/studysprint/api
