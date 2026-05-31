@@ -12,7 +12,8 @@ class Task extends Model
         'subject',
         'due_date',
         'priority',
-        'completed'
+        'completed',
+        'notes'
     ];
 
     protected $casts = [

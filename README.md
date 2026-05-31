@@ -16,7 +16,6 @@ It should be accessible at:
 
 `http://localhost/studysprint`
 
-
 ## Endpoints
 
 ### Public
@@ -45,16 +44,24 @@ This API uses **Laravel Sanctum** with bearer tokens.
 ### Example request
 ```json
 {
-  "email": "student@example.com",
-  "password": "password123"
+  "email": "demo@pnsc2026.com",
+  "password": "Pnsc@2026"
 }
 ```
 
 ### Successful response
 ```json
 {
-  "access_token": "1|example_plain_text_token",
-  "token_type": "Bearer"
+  "access_token": "12|6oyFe9w2VLC51WB7vzqJSyDH9gGIsUafZUZeVlA4d0a59e4e",
+  "token_type": "Bearer",
+  "user": {
+    "id": 2,
+    "name": "Demo User",
+    "email": "demo@pnsc2026.com",
+    "email_verified_at": null,
+    "created_at": "2026-04-28T11:57:55.000000Z",
+    "updated_at": "2026-04-28T11:57:55.000000Z"
+  }
 }
 ```
 
@@ -66,12 +73,17 @@ HTTP `401`
 }
 ```
 
+## Notes
+- `access_token` must be used for protected endpoints.
+- `token_type` is `"Bearer"`.
+- `user` contains the authenticated user record returned by the API.
+
 ## Using the token
 
 For protected endpoints, send the token using the `Authorization` header:
 
 ```http
-Authorization: Bearer 1|example_plain_text_token
+Authorization: Bearer 12|6oyFe9w2VLC51WB7vzqJSyDH9gGIsUafZUZeVlA4d0a59e4e
 Accept: application/json
 ```
 
@@ -99,7 +111,7 @@ Returns dashboard summary data for the authenticated user.
 ## Actual response shape
 ```json
 {
-  "user": "Student User",
+  "user": "Demo User",
   "summary": {
     "today_count": 2,
     "overdue_count": 1,
@@ -211,8 +223,8 @@ GET /api/tasks?subject=Web%20Technologies&priority=High&completed=false&sort=due
     }
   },
   "links": {
-    "first": "http://wsXX.worldskills.org/api/tasks?page=1",
-    "last": "http://wsXX.worldskills.org/api/tasks?page=1",
+    "first": "http://localhost/studysprint/api/tasks?page=1",
+    "last": "http://localhost/studysprint/api/tasks?page=1",
     "prev": null,
     "next": null
   }
@@ -252,7 +264,7 @@ Example shape:
 ```json
 {
   "id": 21,
-  "user_id": 1,
+  "user_id": 2,
   "title": "Write task editor validation",
   "subject": "Frontend Development",
   "due_date": "2026-05-23",
@@ -325,7 +337,7 @@ Example shape:
 ```json
 {
   "id": 21,
-  "user_id": 1,
+  "user_id": 2,
   "title": "Write task editor validation",
   "subject": "Frontend Development",
   "due_date": "2026-05-23",

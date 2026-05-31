@@ -30,6 +30,7 @@ class DashboardController extends Controller
             'summary' => [
                 'today_count' => Task::where('user_id', $user->id)
                     ->whereDate('due_date', $today)
+                    ->where('completed', false)
                     ->count(),
                 'overdue_count' => Task::where('user_id', $user->id)
                     ->whereDate('due_date', '<', $today)
